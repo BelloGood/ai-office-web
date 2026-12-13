@@ -21,6 +21,37 @@
   let roomTimer = null;
   let hiddenHistory = [];
 
+  // ---------- 회의 참여자 ----------
+  // 화면에 보이는 순서(AGENTS 키 순서)대로 돌며, 서버도 받은 순서대로 돌린다.
+  const ALL = Object.keys(AGENTS);
+  const DEFAULT_CHOSEN = ["muse", "pickle", "blue", "white"];   // 지금 연결 완료된 4명
+
+  function chosenParticipants() {
+    const raw = store.get("participants", "");
+    if (!raw) return DEFAULT_CHOSEN.slice();
+    let list;
+    try { list = JSON.parse(raw); } catch (e) { return DEFAULT_CHOSEN.slice(); }
+    if (!Array.isArray(list)) return DEFAULT_CHOSEN.slice();
+    return ALL.filter((k) => list.includes(k));   // 아는 이름만, 화면 순서대로
+  }
+
+  function saveParticipants(list) {
+    store.set("participants", JSON.stringify(ALL.filter((k) => list.includes(k))));
+  }
+
+  function paintParticipants() {
+    const chosen = chosenParticipants();
+    const box = $("participants");
+    box.replaceChildren(el("span", "label", "참여자"));
+    for (const key of ALL) {
+      const chip = el("button", "chip", AGENTS[key].icon + " " + AGENTS[key].name);
+      chip.type = "button";
+      chip.dataset.participant = key;
+      chip.setAttribute("aria-pressed", String(chosen.includes(key)));
+      box.append(chip);
+    }
+  }
+
   async function api(path, body) {
     const res = await fetch(cfg.RELAY_URL.replace(/\/$/, "") + path, {
       method: body ? "POST" : "GET",
@@ -110,13 +141,20 @@
   function paintMode() {
     const meeting = store.get("mode", "single") === "meeting";
     const turns = store.get("turns", "4");
+    const chosen = chosenParticipants();
     $("mode-single").setAttribute("aria-pressed", String(!meeting));
     $("mode-meeting").setAttribute("aria-pressed", String(meeting));
     $("turns").hidden = !meeting;
+    $("participants").hidden = !meeting;
     $("room-target").hidden = meeting;
     for (const b of $("turns").querySelectorAll("button")) b.setAttribute("aria-pressed", String(b.dataset.turns === turns));
-    $("hint").textContent = meeting ? "뮤즈부터 시작해 번갈아 " + turns + "턴 회의하고 멈춰요." : "한 명에게 한 번 물어봐요.";
-    $("room-input").placeholder = meeting ? turns + "턴 회의 주제를 적으세요" : "메시지를 적으세요";
+    for (const b of $("participants").querySelectorAll(".chip")) b.setAttribute("aria-pressed", String(chosen.includes(b.dataset.participant)));
+    $("hint").textContent = !meeting ? "한 명에게 한 번 물어봐요."
+      : chosen.length === 0 ? "회의 참여자를 1명 이상 골라 주세요."
+        : "선택된 " + chosen.length + "명 × 각 " + turns + "턴 = 총 " + chosen.length * Number(turns) + "턴 회의";
+    $("room-input").placeholder = meeting
+      ? (chosen.length ? "회의 주제를 적으세요 (" + chosen.length + "명 × 각 " + turns + "턴)" : "회의 주제를 적으세요 (참여자를 고르세요)")
+      : "메시지를 적으세요";
   }
 
   function showTab(tab) {
@@ -189,6 +227,13 @@
   $("turns").addEventListener("click", (e) => {
     if (e.target.dataset.turns) { store.set("turns", e.target.dataset.turns); paintMode(); }
   });
+  $("participants").addEventListener("click", (e) => {
+    const key = e.target.dataset ? e.target.dataset.participant : null;
+    if (!key || !AGENTS[key]) return;      // 탭 한 번으로 블루뮤즈·화이트뮤즈도 켜고 끈다
+    const chosen = chosenParticipants();
+    saveParticipants(chosen.includes(key) ? chosen.filter((k) => k !== key) : chosen.concat(key));
+    paintMode();
+  });
   $("tidy").addEventListener("click", () => {
     hiddenHistory.push(store.get("hideBefore", "0"));
     store.set("hideBefore", String(Date.now() / 1000));
@@ -205,13 +250,19 @@
   $("room-form").addEventListener("submit", async (e) => {
     e.preventDefault();
     const meeting = store.get("mode", "single") === "meeting";
-    const body = meeting
-      ? { room: true, meeting_turns: Number(store.get("turns", "4")) }
-      : { room: true, target: $("room-target").value };
+    let body;
+    if (meeting) {
+      const chosen = chosenParticipants();
+      if (chosen.length === 0) { $("status").textContent = "회의 참여자를 1명 이상 골라 주세요."; return; }
+      body = { room: true, meeting_turns: Number(store.get("turns", "4")), participants: chosen };
+    } else {
+      body = { room: true, target: $("room-target").value };
+    }
     if (await send($("room-input"), body)) syncRoom();
   });
 
   window.addEventListener("load", () => {
+    paintParticipants();
     if (store.get("token", "") && cfg.RELAY_URL) showApp();
     else { $("login").hidden = false; startGoogle(); }
   });

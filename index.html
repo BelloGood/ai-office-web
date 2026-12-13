@@ -55,9 +55,9 @@
           <button type="button" id="mode-single" aria-pressed="true">💬 1회 질문</button>
           <button type="button" id="mode-meeting" aria-pressed="false">🤝 자동 회의</button>
           <span id="turns" hidden>
-            <button type="button" data-turns="4">4턴</button>
-            <button type="button" data-turns="6">6턴</button>
-            <button type="button" data-turns="8">8턴</button>
+            <button type="button" data-turns="4">각 4턴</button>
+            <button type="button" data-turns="6">각 6턴</button>
+            <button type="button" data-turns="8">각 8턴</button>
           </span>
           <select id="room-target" aria-label="대상">
             <option value="muse">뮤즈에게</option>
@@ -68,6 +68,7 @@
             <option value="white-muse">화이트뮤즈에게</option>
           </select>
         </div>
+        <div id="participants" class="participants" hidden></div>
         <p id="hint"></p>
         <div class="row">
           <textarea id="room-input" rows="2" maxlength="4000" required></textarea>
