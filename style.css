@@ -1,0 +1,36 @@
+:root { --me:#FEE500; --pickle:#d5f5e8; --muse:#e8e0fb; --line:#d9d9de; --bg:#f6f6f8; --fg:#1d1d1f; }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin:0; font:15px/1.5 -apple-system, "Apple SD Gothic Neo", sans-serif; background:var(--bg); color:var(--fg); }
+main, #login { max-width:720px; margin:0 auto; padding:12px; }
+#login { text-align:center; padding-top:80px; }
+#google-button { display:flex; justify-content:center; }
+header { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+h1 { font-size:20px; margin:4px 0; flex:1; }
+button, select, textarea { font:inherit; color:inherit; border:1px solid var(--line); border-radius:8px; background:#fff; padding:6px 12px; }
+button { cursor:pointer; white-space:nowrap; }
+button[aria-pressed="true"] { background:var(--fg); border-color:var(--fg); color:#fff; }
+.ghost { background:transparent; }
+nav { order:3; width:100%; display:flex; gap:6px; }
+nav button { flex:1; }
+textarea { width:100%; resize:vertical; }
+form { display:flex; flex-direction:column; gap:8px; margin:10px 0; }
+.row { display:flex; gap:8px; align-items:flex-end; }
+.modes, .tools { display:flex; flex-wrap:wrap; gap:6px; align-items:center; }
+.tools { justify-content:flex-end; margin-top:8px; }
+#turns { display:flex; gap:4px; }
+#turns button { border-radius:999px; }
+#hint, #status { margin:0; font-size:13px; color:#6b6b73; min-height:1.5em; }
+.log { display:flex; flex-direction:column; gap:10px; margin:10px 0; }
+.msg { display:flex; gap:8px; max-width:88%; align-self:flex-start; }
+.msg.me { align-self:flex-end; flex-direction:row-reverse; }
+.avatar { flex:none; width:32px; height:32px; border-radius:50%; display:grid; place-items:center; background:#fff; border:1px solid var(--line); }
+.name { font-size:12px; color:#6b6b73; }
+.me .name { text-align:right; }
+.bubble { padding:8px 12px; border-radius:14px; white-space:pre-wrap; overflow-wrap:anywhere; }
+.me .bubble { background:var(--me); }
+.muse .bubble { background:var(--muse); }
+.pickle .bubble { background:var(--pickle); }
+.badge { align-self:center; font-size:12px; color:#6b6b73; background:#ececf0; border-radius:999px; padding:2px 12px; }
+.turn { font-size:11px; color:#6b6b73; }
+.error { color:#b00020; }

@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="robots" content="noindex">
+  <title>AI 비서실</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <section id="login" hidden>
+    <h1>AI 비서실</h1>
+    <p>허용된 Google 계정으로 로그인하세요.</p>
+    <div id="google-button"></div>
+    <p id="login-error" class="error" role="alert"></p>
+  </section>
+
+  <main id="app" hidden>
+    <header>
+      <h1>AI 비서실</h1>
+      <nav>
+        <button type="button" data-tab="desk" aria-pressed="true">비서실 지시</button>
+        <button type="button" data-tab="room" aria-pressed="false">에이전트 채팅방</button>
+      </nav>
+      <button type="button" id="logout" class="ghost">로그아웃</button>
+    </header>
+
+    <section id="desk">
+      <form id="desk-form">
+        <label>대상
+          <select id="desk-target">
+            <option value="muse">메타 뮤즈</option>
+            <option value="pickle">피클 AI</option>
+          </select>
+        </label>
+        <textarea id="desk-input" rows="3" maxlength="4000" placeholder="한 번 물어볼 내용을 적으세요" required></textarea>
+        <button type="submit">보내기</button>
+      </form>
+      <div id="desk-log" class="log" aria-live="polite"></div>
+    </section>
+
+    <section id="room" hidden>
+      <div class="tools">
+        <button type="button" id="tidy" class="ghost">정리</button>
+        <button type="button" id="restore" class="ghost">되돌리기</button>
+      </div>
+      <div id="room-log" class="log" aria-live="polite"></div>
+      <form id="room-form">
+        <div class="modes">
+          <button type="button" id="mode-single" aria-pressed="true">💬 1회 질문</button>
+          <button type="button" id="mode-meeting" aria-pressed="false">🤝 자동 회의</button>
+          <span id="turns" hidden>
+            <button type="button" data-turns="4">4턴</button>
+            <button type="button" data-turns="6">6턴</button>
+            <button type="button" data-turns="8">8턴</button>
+          </span>
+          <select id="room-target" aria-label="대상">
+            <option value="muse">뮤즈에게</option>
+            <option value="pickle">피클에게</option>
+          </select>
+        </div>
+        <p id="hint"></p>
+        <div class="row">
+          <textarea id="room-input" rows="2" maxlength="4000" required></textarea>
+          <button type="submit">보내기</button>
+        </div>
+      </form>
+    </section>
+    <p id="status" role="status"></p>
+  </main>
+
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+</body>
+</html>
