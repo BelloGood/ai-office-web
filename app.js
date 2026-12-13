@@ -4,14 +4,15 @@
   const cfg = window.CONFIG || {};
   const $ = (id) => document.getElementById(id);
   const AGENTS = {
-    muse: { name: "메타 뮤즈", icon: "🪶" },
-    pickle: { name: "피클 AI", icon: "🥒" },
-    blue: { name: "블루", icon: "🔵" },
-    white: { name: "화이트", icon: "⚪" },
+    muse: { name: "뮤즈", icon: "🪶" },
+    pickle: { name: "피클", icon: "🥒" },
+    blue: { name: "블루피클", icon: "🔵" },
+    white: { name: "화이트피클", icon: "⚪" },
+    "blue-muse": { name: "블루뮤즈", icon: "💙" },
+    "white-muse": { name: "화이트뮤즈", icon: "🤍" },
   };
-  // 서버 source -> 말풍선 주인. 피클·블루·화이트는 각자, 나머지(web·agent-room)는 뮤즈.
-  const BY_SOURCE = { pickle: "pickle", blue: "blue", white: "white" };
-  const agentOf = (source) => BY_SOURCE[source] || "muse";
+  // 서버 source -> 말풍선 주인. 아는 에이전트 source 는 그대로, 나머지(web·agent-room)는 뮤즈.
+  const agentOf = (source) => (AGENTS[source] ? source : "muse");
   const store = {
     get: (k, d) => sessionStorage.getItem(k) ?? d,
     set: (k, v) => sessionStorage.setItem(k, v),
