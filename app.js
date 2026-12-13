@@ -3,8 +3,15 @@
   "use strict";
   const cfg = window.CONFIG || {};
   const $ = (id) => document.getElementById(id);
-  const AGENTS = { muse: { name: "메타 뮤즈", icon: "🪶" }, pickle: { name: "피클 AI", icon: "🥒" } };
-  const agentOf = (source) => (source === "pickle" ? "pickle" : "muse");
+  const AGENTS = {
+    muse: { name: "메타 뮤즈", icon: "🪶" },
+    pickle: { name: "피클 AI", icon: "🥒" },
+    blue: { name: "블루", icon: "🔵" },
+    white: { name: "화이트", icon: "⚪" },
+  };
+  // 서버 source -> 말풍선 주인. 피클·블루·화이트는 각자, 나머지(web·agent-room)는 뮤즈.
+  const BY_SOURCE = { pickle: "pickle", blue: "blue", white: "white" };
+  const agentOf = (source) => BY_SOURCE[source] || "muse";
   const store = {
     get: (k, d) => sessionStorage.getItem(k) ?? d,
     set: (k, v) => sessionStorage.setItem(k, v),
